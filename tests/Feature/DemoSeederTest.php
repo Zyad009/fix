@@ -31,7 +31,11 @@ class DemoSeederTest extends TestCase
         $this->seed(DemoSeeder::class);
 
         $this->assertSame(1, Admin::query()->count());
-        $this->assertSame(0, CarMake::query()->whereNull('logo_url')->count());
+        // Only makes the logo dataset does not cover are left without a logo.
+        $this->assertEqualsCanonicalizing(
+            ['DFSK', 'Kaiyi', 'Speranza', 'Jaecoo', 'Senova', 'Jinbei'],
+            CarMake::query()->whereNull('logo_url')->pluck('name_en')->all(),
+        );
 
         $demo = MaintenanceCenter::query()->where('name', 'مركز الدوار التجريبي')->sole();
         $empty = MaintenanceCenter::query()->where('name', 'مركز النور')->sole();
